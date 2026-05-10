@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="撃破">
+<meta name="theme-color" content="#0d0d0d">
+<title>撃破 — GEKIHA</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Antique&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:#0d0d0d !important;overflow-x:hidden;width:100%;}
+body{font-family:'Noto Sans JP',sans-serif;color:#e8e0d0;overscroll-behavior:none;}
+
+#app{width:100%;max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 44px) 14px calc(80px + env(safe-area-inset-bottom));overflow-x:hidden;background:#0d0d0d;}
+
+/* Header */
+.hdr{text-align:center;margin-bottom:24px;}
+.hdr-title{font-family:'Zen Antique',serif;font-size:2.2rem;color:#e8c97a;letter-spacing:.15em;text-shadow:0 0 30px rgba(232,201,122,.4);line-height:1;}
+.hdr-sub{font-size:.72rem;color:#7a6a50;letter-spacing:.3em;margin-top:6px;text-transform:uppercase;}
+.hdr-date{font-size:.82rem;color:#a08060;margin-top:6px;letter-spacing:.1em;}
+.divider{height:1px;background:linear-gradient(90deg,transparent,#5a4a30,transparent);margin:12px 0 20px;}
+
+/* Progress */
+.prog-wrap{margin-bottom:20px;}
+.prog-label{display:flex;justify-content:space-between;font-size:.7rem;color:#7a6a50;letter-spacing:.1em;margin-bottom:5px;}
+.prog-bg{height:4px;background:#222;border-radius:2px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,#c4962a,#e8c97a);border-radius:2px;transition:width .5s cubic-bezier(.4,0,.2,1);box-shadow:0 0 8px rgba(232,201,122,.5);}
+
+/* List card */
+.list-card{
+  background:#141414;border:1px solid #2a2015;border-radius:10px;
+  margin-bottom:10px;overflow:hidden;
+  transition:border-color .2s,transform .15s,box-shadow .15s;
+  cursor:pointer;
+  user-select:none;-webkit-user-select:none;
+  width:100%;min-width:0;
+}
+.list-card.open{border-color:#3a2a15;}
+
+
+
+/* Card header */
+.card-hdr{
+  display:flex;align-items:center;gap:8px;
+  padding:13px 12px;min-width:0;
+}
+.move-btns{display:flex;flex-direction:column;gap:2px;flex-shrink:0;}
+.move-btn{background:transparent;border:none;color:#4a3a20;font-size:.65rem;cursor:pointer;padding:1px 4px;line-height:1;}
+.move-btn:active{color:#e8c97a;}
+.move-btn-disabled{opacity:.2;cursor:default;}
+.card-icon{font-size:1rem;flex-shrink:0;}
+.card-name{flex:1;font-family:'Zen Antique',serif;font-size:.92rem;color:#e8c97a;letter-spacing:.08em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+.card-meta{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.card-count{font-size:.68rem;color:#5a4a30;background:#1a1510;border:1px solid #3a2a10;border-radius:10px;padding:2px 8px;}
+.card-count.has-active{color:#c4962a;border-color:#4a2a10;}
+.chevron{font-size:.7rem;color:#4a3a20;transition:transform .2s;}
+.list-card.open .chevron{transform:rotate(180deg);}
+
+/* Card body */
+.card-body{
+  display:none;
+  padding:0 12px 12px;
+  border-top:1px solid #1e1810;
+}
+.list-card.open .card-body{display:block;}
+
+/* Card actions (edit/delete) */
+.card-actions{display:flex;gap:6px;margin-bottom:12px;padding-top:12px;}
+.icon-btn{
+  background:transparent;border:1px solid #2a2015;border-radius:4px;
+  color:#5a4a30;cursor:pointer;font-size:.68rem;padding:3px 8px;
+  font-family:'Noto Sans JP',sans-serif;
+}
+.icon-btn:active{color:#e8c97a;border-color:#5a4a30;}
+.icon-btn.danger:active{color:#a04040;border-color:#6a2020;}
+
+/* Edit name row */
+.edit-row{display:flex;gap:6px;margin-bottom:12px;}
+.edit-field{
+  flex:1;background:#1a1a1a;border:1px solid #c4962a;border-radius:6px;
+  padding:8px 11px;color:#e8e0d0;font-family:'Noto Sans JP',sans-serif;
+  font-size:.9rem;outline:none;-webkit-appearance:none;
+}
+.save-btn{background:transparent;border:1px solid #c4962a;border-radius:6px;color:#e8c97a;cursor:pointer;font-size:.8rem;padding:8px 13px;font-family:'Noto Sans JP',sans-serif;}
+.cancel-sm{background:transparent;border:1px solid #2a2015;border-radius:6px;color:#4a4030;padding:8px 10px;cursor:pointer;font-size:.8rem;}
+
+/* Input */
+.input-row{display:flex;gap:6px;margin-bottom:12px;width:100%;min-width:0;}
+.input-field{
+  flex:1;min-width:0;width:0;background:#1c1c1c;border:1px solid #3a3020;border-radius:6px;
+  padding:10px 10px;color:#e8e0d0;font-family:'Noto Sans JP',sans-serif;
+  font-size:.9rem;outline:none;-webkit-appearance:none;
+  transition:border-color .2s;
+}
+.input-field:focus{border-color:#c4962a;}
+.input-field::placeholder{color:#3a3020;}
+.add-btn{
+  background:#c4962a;color:#0d0d0d;border:none;border-radius:6px;
+  padding:10px 12px;font-family:'Noto Sans JP',sans-serif;font-weight:900;
+  font-size:.82rem;cursor:pointer;white-space:nowrap;flex-shrink:0;
+}
+.add-btn:active{background:#e8c97a;transform:scale(.96);}
+
+/* Todo items */
+.todo-item{
+  display:flex;align-items:flex-start;gap:6px;padding:8px 8px;
+  background:#0f0f0f;border:1px solid #1e1810;border-radius:7px;
+  transition:opacity .3s;
+  position:relative;overflow:hidden;min-width:0;
+  height:100%;
+}
+.todo-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:2px;
+}
+.todo-grid:empty{display:none;}
+.todo-grid-done{margin-top:4px;opacity:.7;}
+.todo-item.defeating{animation:shake .5s ease;}
+@keyframes shake{0%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}100%{transform:translateX(0)}}
+.todo-item.done{opacity:.45;border-color:#191410;}
+
+.defeat-btn{
+  width:22px;height:22px;border-radius:50%;border:2px solid #3a2a10;
+  background:transparent;cursor:pointer;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:.65rem;
+  margin-top:1px;
+}
+.defeat-btn:active{border-color:#e8c97a;background:rgba(232,201,122,.1);}
+.defeat-btn.done{border-color:#e8c97a;background:rgba(232,201,122,.1);}
+.checkmark{color:#e8c97a;}
+
+.todo-text{flex:1;font-size:.78rem;color:#c8c0b0;line-height:1.35;position:relative;min-width:0;word-break:break-word;overflow-wrap:break-word;padding-top:1px;}
+.todo-text.done{color:#5a5040;}
+.todo-text.done::after{content:'';position:absolute;left:0;top:50%;width:100%;height:1.5px;background:#7a5a25;transform:translateY(-50%);}
+
+.gekiha-badge{font-size:.58rem;color:#c4962a;letter-spacing:.05em;white-space:nowrap;border:1px solid #3a2a10;border-radius:4px;padding:1px 4px;font-weight:700;flex-shrink:0;}
+.date-tag{font-size:.62rem;color:#4a3a20;white-space:nowrap;}
+.del-btn{background:transparent;border:none;color:#2a2020;cursor:pointer;font-size:.68rem;padding:3px;flex-shrink:0;align-self:flex-start;}
+.del-btn:active{color:#8a4040;}
+
+/* Todo inline edit */
+.todo-item.editing{border-color:#3a2a10;background:#1a1510;grid-column:span 2;}
+.todo-item.todo-drag-over{border-color:#c4962a;box-shadow:0 0 0 1px rgba(196,150,42,.4);}
+.todo-edit-field{
+  flex:1;min-width:0;width:0;background:#0d0d0d;border:none;border-bottom:1px solid #c4962a;
+  color:#e8e0d0;font-family:'Noto Sans JP',sans-serif;font-size:.8rem;
+  outline:none;padding:2px 4px;-webkit-appearance:none;
+}
+.todo-save-btn{
+  background:#c4962a;color:#0d0d0d;border:none;border-radius:4px;
+  padding:4px 8px;font-family:'Noto Sans JP',sans-serif;font-weight:900;
+  font-size:.72rem;cursor:pointer;white-space:nowrap;flex-shrink:0;
+}
+.todo-save-btn:active{background:#e8c97a;}
+
+.empty-msg{text-align:center;color:#2a2010;font-size:.78rem;letter-spacing:.2em;padding:16px;}
+.all-clear{text-align:center;padding:14px;animation:glow 2s ease-in-out infinite;}
+.all-clear-text{font-family:'Zen Antique',serif;font-size:1.2rem;color:#e8c97a;letter-spacing:.3em;text-shadow:0 0 20px rgba(232,201,122,.6);}
+@keyframes glow{0%,100%{opacity:.8}50%{opacity:1}}
+
+/* New list button */
+.new-list-area{margin-top:4px;}
+.new-list-btn{
+  display:flex;align-items:center;gap:8px;width:100%;
+  padding:12px 0;color:#3a2a10;font-size:.76rem;letter-spacing:.15em;
+  border:none;background:transparent;font-family:'Noto Sans JP',sans-serif;cursor:pointer;
+}
+.new-list-btn:active{color:#c4962a;}
+.nl-line{flex:1;height:1px;background:linear-gradient(90deg,#2a2015,transparent);}
+.nl-line-r{flex:1;height:1px;background:linear-gradient(90deg,transparent,#2a2015);}
+.new-list-form{display:flex;gap:8px;margin-top:8px;}
+.new-list-input{
+  flex:1;background:#1a1a1a;border:1px solid #3a3020;border-radius:6px;
+  padding:10px 13px;color:#e8e0d0;font-family:'Noto Sans JP',sans-serif;
+  font-size:.9rem;outline:none;-webkit-appearance:none;
+}
+.new-list-input:focus{border-color:#c4962a;}
+.new-list-input::placeholder{color:#3a3020;}
+.create-btn{background:#1a1510;color:#c4962a;border:1px solid #3a2a10;border-radius:6px;padding:10px 14px;font-family:'Noto Sans JP',sans-serif;font-weight:700;font-size:.85rem;cursor:pointer;white-space:nowrap;}
+.create-btn:active{background:#2a2015;}
+
+/* Confirm overlay */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;align-items:center;justify-content:center;padding:20px;}
+.overlay.show{display:flex;}
+.dialog{background:#1a1510;border:1px solid #3a2a10;border-radius:12px;padding:24px;max-width:300px;width:100%;}
+.dialog-title{font-family:'Zen Antique',serif;color:#e8c97a;font-size:.95rem;letter-spacing:.1em;margin-bottom:8px;}
+.dialog-msg{color:#a08060;font-size:.82rem;line-height:1.6;margin-bottom:18px;}
+.dialog-btns{display:flex;gap:10px;justify-content:flex-end;}
+.d-cancel{background:transparent;border:1px solid #3a3020;border-radius:6px;color:#7a6a50;padding:8px 14px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;font-size:.82rem;}
+.d-ok{background:#6a2020;border:1px solid #8a3030;border-radius:6px;color:#e8c0c0;padding:8px 14px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;font-size:.82rem;font-weight:700;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="overlay" id="overlay">
+  <div class="dialog">
+    <div class="dialog-title" id="dlg-title"></div>
+    <div class="dialog-msg" id="dlg-msg"></div>
+    <div class="dialog-btns">
+      <button class="d-cancel" id="dlg-cancel">キャンセル</button>
+      <button class="d-ok" id="dlg-ok">削除</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Storage
+const TK='gekiha-todos-v4', LK='gekiha-lists-v4';
+const load=(k,f)=>{try{const r=localStorage.getItem(k);return r?JSON.parse(r):f;}catch{return f;}};
+const persist=()=>{localStorage.setItem(TK,JSON.stringify(todos));localStorage.setItem(LK,JSON.stringify(lists));};
+
+// ── State
+let todos = load(TK,[]);
+let lists = load(LK,[
+  {id:'__today__', name:'本日', icon:'⚔️', fixed:true, open:true},
+  {id:'__recent__', name:'直近', icon:'📋', fixed:true, open:false},
+]);
+
+// Ensure fixed lists exist
+if(!lists.find(l=>l.id==='__today__')) lists.unshift({id:'__today__',name:'本日',icon:'⚔️',fixed:true,open:true});
+if(!lists.find(l=>l.id==='__recent__')) lists.splice(1,0,{id:'__recent__',name:'直近',icon:'📋',fixed:true,open:false});
+
+let defeatingId=null, editingId=null, editingTodoId=null, showNewForm=false, confirmCb=null;
+let tdSrcId=null, tdDstId=null, tdClone=null, tdTimer=null, tdStartY=0, tdStartX=0;
+
+
+let _id=Date.now();
+const genId=()=>String(_id++);
+
+// ── Helpers
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function fmtDate(d){const days=['日','月','火','水','木','金','土'];return `${d.getMonth()+1}/${d.getDate()}（${days[d.getDay()]}）`;}
+function isToday(s){const t=new Date(),d=new Date(s);return t.getFullYear()===d.getFullYear()&&t.getMonth()===d.getMonth()&&t.getDate()===d.getDate();}
+function isRecent(s){const diff=(Date.now()-new Date(s))/(864e5);return diff<7&&diff>=0;}
+
+function getTodosForList(listId){
+  if(listId==='__today__') return todos.filter(t=>t.listId==='__today__'||(t.listId==null&&isToday(t.createdAt)));
+  if(listId==='__recent__') return todos.filter(t=>t.listId==='__recent__'||(t.listId==null&&isRecent(t.createdAt)&&!isToday(t.createdAt)));
+  return todos.filter(t=>t.listId===listId);
+}
+
+// ── Sound (Web Audio API)
+function playDefeatSound(){
+  try{
+    const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    // Victorious 3-note ascending fanfare
+    const notes=[523.25,659.25,783.99]; // C5, E5, G5
+    notes.forEach((freq,i)=>{
+      const osc=ctx.createOscillator();
+      const gain=ctx.createGain();
+      osc.connect(gain);gain.connect(ctx.destination);
+      osc.type='square';
+      osc.frequency.setValueAtTime(freq,ctx.currentTime+i*0.1);
+      gain.gain.setValueAtTime(0,ctx.currentTime+i*0.1);
+      gain.gain.linearRampToValueAtTime(0.18,ctx.currentTime+i*0.1+0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+i*0.1+0.22);
+      osc.start(ctx.currentTime+i*0.1);
+      osc.stop(ctx.currentTime+i*0.1+0.25);
+    });
+    // Extra sparkle hit
+    const osc2=ctx.createOscillator();
+    const g2=ctx.createGain();
+    osc2.connect(g2);g2.connect(ctx.destination);
+    osc2.type='sine';
+    osc2.frequency.setValueAtTime(1567,ctx.currentTime+0.28);
+    osc2.frequency.exponentialRampToValueAtTime(2093,ctx.currentTime+0.45);
+    g2.gain.setValueAtTime(0.12,ctx.currentTime+0.28);
+    g2.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.5);
+    osc2.start(ctx.currentTime+0.28);osc2.stop(ctx.currentTime+0.52);
+  }catch(e){}
+}
+
+function playAllClearSound(){
+  try{
+    const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    const melody=[523,659,784,1047];
+    melody.forEach((f,i)=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.connect(g);g.connect(ctx.destination);
+      o.type='triangle';
+      o.frequency.setValueAtTime(f,ctx.currentTime+i*.12);
+      g.gain.setValueAtTime(0,ctx.currentTime+i*.12);
+      g.gain.linearRampToValueAtTime(0.2,ctx.currentTime+i*.12+.02);
+      g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.12+.35);
+      o.start(ctx.currentTime+i*.12);o.stop(ctx.currentTime+i*.12+.38);
+    });
+  }catch(e){}
+}
+
+// ── Confirm dialog
+document.getElementById('dlg-cancel').onclick=()=>{document.getElementById('overlay').classList.remove('show');confirmCb=null;};
+document.getElementById('dlg-ok').onclick=()=>{document.getElementById('overlay').classList.remove('show');if(confirmCb){confirmCb();confirmCb=null;}};
+function confirm2(title,msg,cb){
+  document.getElementById('dlg-title').textContent=title;
+  document.getElementById('dlg-msg').textContent=msg;
+  document.getElementById('overlay').classList.add('show');
+  confirmCb=cb;
+}
+
+// ── Actions
+function toggleList(id){
+  lists=lists.map(l=>l.id===id?{...l,open:!l.open}:l);
+  persist();render();
+}
+
+function addTodo(listId){
+  const f=document.querySelector(`[data-inp="${listId}"]`);
+  if(!f)return;
+  const text=f.value.trim();if(!text)return;
+  todos.unshift({id:genId(),text,done:false,createdAt:new Date().toISOString(),defeatedAt:null,listId});
+  persist();f.value='';render();
+  // refocus
+  const f2=document.querySelector(`[data-inp="${listId}"]`);
+  if(f2)f2.focus();
+}
+
+function defeat(id){
+  if(defeatingId)return;
+  defeatingId=id;
+  playDefeatSound();
+  const el=document.querySelector(`[data-todo="${id}"]`);
+  if(el)el.classList.add('defeating');
+  setTimeout(()=>{
+    const wasAllDone=checkAllDone();
+    todos=todos.map(t=>t.id===id?{...t,done:true,defeatedAt:new Date().toISOString()}:t);
+    persist();
+    defeatingId=null;
+    // check if list just became all-done
+    const todo=todos.find(t=>t.id===id);
+    if(todo){
+      const lt=getTodosForList(todo.listId);
+      if(lt.every(t=>t.done)&&lt.length>0) playAllClearSound();
+    }
+    render();
+  },550);
+}
+
+function checkAllDone(){return false;}
+
+function undoDefeat(id){
+  todos=todos.map(t=>t.id===id?{...t,done:false,defeatedAt:null}:t);
+  persist();render();
+}
+
+function deleteTodo(id){
+  todos=todos.filter(t=>t.id!==id);persist();render();
+}
+
+function startEdit(id){editingId=id;render();setTimeout(()=>{const f=document.getElementById('ef');if(f)f.focus();},50);}
+function cancelEdit(){editingId=null;render();}
+function saveEdit(){
+  const f=document.getElementById('ef');if(!f)return;
+  const name=f.value.trim();if(!name)return;
+  lists=lists.map(l=>l.id===editingId?{...l,name}:l);
+  editingId=null;persist();render();
+}
+
+function deleteList(id,name){
+  confirm2('リストを削除',`「${name}」とその中のタスクを全て削除しますか？`,()=>{
+    lists=lists.filter(l=>l.id!==id);
+    todos=todos.filter(t=>t.listId!==id);
+    persist();render();
+  });
+}
+
+function startEditTodo(id){
+  editingTodoId=id;render();
+  setTimeout(()=>{const f=document.getElementById('tef-'+id);if(f){f.focus();const l=f.value.length;f.setSelectionRange(l,l);}},50);
+}
+function saveEditTodo(id){
+  const f=document.getElementById('tef-'+id);if(!f)return;
+  const text=f.value.trim();if(!text)return;
+  todos=todos.map(t=>t.id===id?{...t,text}:t);
+  editingTodoId=null;persist();render();
+}
+function cancelEditTodo(){editingTodoId=null;render();}
+
+function reorderTodo(srcId, dstId){
+  const si=todos.findIndex(t=>t.id===srcId);
+  const di=todos.findIndex(t=>t.id===dstId);
+  if(si<0||di<0||si===di)return;
+  const copy=[...todos];
+  const [item]=copy.splice(si,1);
+  copy.splice(di,0,item);
+  todos=copy;
+  persist();render();
+}
+
+function tdCleanup(){
+  if(tdClone){tdClone.remove();tdClone=null;}
+  document.querySelectorAll('.todo-item').forEach(el=>{
+    el.classList.remove('todo-drag-over');
+    el.style.opacity='';
+  });
+  tdSrcId=null;tdDstId=null;
+}
+
+function onTodoTouchStart(e,id){
+  const t=e.touches[0];
+  tdStartY=t.clientY;tdStartX=t.clientX;
+  tdTimer=setTimeout(()=>{
+    tdSrcId=id;
+    if(navigator.vibrate)navigator.vibrate(30);
+    const src=document.querySelector(`[data-todo="${id}"]`);
+    if(src){
+      const r=src.getBoundingClientRect();
+      tdClone=src.cloneNode(true);
+      tdClone.style.cssText=`position:fixed;top:${r.top}px;left:${r.left}px;width:${r.width}px;z-index:999;opacity:.9;pointer-events:none;border:1px solid #c4962a;box-shadow:0 4px 24px rgba(0,0,0,.9);border-radius:7px;background:#1a1510;`;
+      document.body.appendChild(tdClone);
+      src.style.opacity='.2';
+    }
+  },450);
+}
+
+function onTodoTouchMove(e){
+  const t=e.touches[0];
+  if(!tdSrcId){
+    const dy=Math.abs(t.clientY-tdStartY), dx=Math.abs(t.clientX-tdStartX);
+    if((dy>8||dx>8)&&tdTimer){clearTimeout(tdTimer);tdTimer=null;}
+    return;
+  }
+  e.preventDefault();
+  if(tdClone) tdClone.style.top=(t.clientY-30)+'px';
+  let found=null;
+  document.querySelectorAll('.todo-item').forEach(el=>{
+    if(el.dataset.todo===tdSrcId)return;
+    const r=el.getBoundingClientRect();
+    if(t.clientY>=r.top&&t.clientY<=r.bottom) found=el.dataset.todo;
+  });
+  document.querySelectorAll('.todo-item').forEach(el=>el.classList.remove('todo-drag-over'));
+  if(found){
+    tdDstId=found;
+    const el=document.querySelector(`[data-todo="${found}"]`);
+    if(el)el.classList.add('todo-drag-over');
+  }
+}
+
+function onTodoTouchEnd(){
+  if(tdTimer){clearTimeout(tdTimer);tdTimer=null;}
+  if(tdSrcId&&tdDstId) reorderTodo(tdSrcId,tdDstId);
+  tdCleanup();
+}
+
+function addList(){
+  const f=document.getElementById('nlf');if(!f)return;
+  const name=f.value.trim();if(!name)return;
+  lists.push({id:genId(),name,icon:'📌',fixed:false,open:true});
+  showNewForm=false;persist();render();
+}
+
+function moveList(id, dir){
+  const i=lists.findIndex(l=>l.id===id);
+  if(i<0)return;
+  const ni=i+dir;
+  if(ni<0||ni>=lists.length)return;
+  const copy=[...lists];
+  [copy[i],copy[ni]]=[copy[ni],copy[i]];
+  lists=copy;
+  persist();render();
+}
+
+// ── Render
+function todoHTML(t,showDate){
+  const date=showDate?`<span class="date-tag">${fmtDate(new Date(t.createdAt))}</span>`:'';
+  const badge=t.done?`<span class="gekiha-badge">撃破</span>`:'';
+  if(editingTodoId===t.id){
+    return `<div class="todo-item editing" data-todo="${t.id}">
+      <button class="defeat-btn${t.done?' done':''}" onclick="${t.done?`undoDefeat('${t.id}')`:`defeat('${t.id}')`}">${t.done?'<span class="checkmark">✕</span>':''}</button>
+      <input id="tef-${t.id}" class="todo-edit-field" value="${esc(t.text)}"
+        onkeydown="if(event.key==='Enter')saveEditTodo('${t.id}');if(event.key==='Escape')cancelEditTodo();"
+        onclick="event.stopPropagation()">
+      <button class="todo-save-btn" onclick="saveEditTodo('${t.id}')">保存</button>
+      <button class="del-btn" onclick="cancelEditTodo()">✕</button>
+    </div>`;
+  }
+  return `<div class="todo-item${t.done?' done':''}" data-todo="${t.id}"
+    ondblclick="startEditTodo('${t.id}')"
+    ontouchstart="onTodoTouchStart(event,'${t.id}')"
+    ontouchmove="onTodoTouchMove(event)"
+    ontouchend="onTodoTouchEnd()">
+    <button class="defeat-btn${t.done?' done':''}" onclick="${t.done?`undoDefeat('${t.id}')`:`defeat('${t.id}')`}">${t.done?'<span class="checkmark">✕</span>':''}</button>
+    <div class="todo-text${t.done?' done':''}" onclick="startEditTodo('${t.id}')">${esc(t.text)}</div>
+    ${date}${badge}
+    <button class="del-btn" onclick="deleteTodo('${t.id}')">✕</button>
+  </div>`;
+}
+
+function cardHTML(list){
+  const lt=getTodosForList(list.id);
+  const active=lt.filter(t=>!t.done), done=lt.filter(t=>t.done);
+  const showDate=list.id==='__recent__';
+  const isEmpty=lt.length===0;
+  const allClear=active.length===0&&done.length>0;
+  const hasActive=active.length>0;
+
+  const editRow=editingId===list.id&&!list.fixed?`
+    <div class="edit-row">
+      <input id="ef" class="edit-field" value="${esc(list.name)}" onkeydown="if(event.key==='Enter')saveEdit();if(event.key==='Escape')cancelEdit();">
+      <button class="save-btn" onclick="saveEdit()">保存</button>
+      <button class="cancel-sm" onclick="cancelEdit()">✕</button>
+    </div>`:
+    (!list.fixed?`<div class="card-actions">
+      <button class="icon-btn" onclick="event.stopPropagation();startEdit('${list.id}')">編集</button>
+      <button class="icon-btn danger" onclick="event.stopPropagation();deleteList('${list.id}','${esc(list.name)}')">削除</button>
+    </div>`:'');
+
+  const body=list.open?`<div class="card-body">
+    ${editRow}
+    <div class="input-row">
+      <input class="input-field" data-inp="${list.id}" placeholder="${esc(list.name)}に追加..." onkeydown="if(event.key==='Enter')addTodo('${list.id}')">
+      <button class="add-btn" onclick="addTodo('${list.id}')">追加</button>
+    </div>
+    ${isEmpty?'<div class="empty-msg">── 敵影なし ──</div>':''}
+    ${allClear?'<div class="all-clear"><div class="all-clear-text">全 員 撃 破</div></div>':''}
+    <div class="todo-grid">${active.map(t=>todoHTML(t,showDate)).join('')}</div><div class="todo-grid todo-grid-done">${done.map(t=>todoHTML(t,showDate)).join('')}</div>
+  </div>`:'';
+
+  const idx=lists.findIndex(l=>l.id===list.id);
+  const canUp=idx>0, canDown=idx<lists.length-1;
+
+  return `<div class="list-card${list.open?' open':''}" data-card="${list.id}">
+    <div class="card-hdr" onclick="toggleList('${list.id}')">
+      <div class="move-btns" onclick="event.stopPropagation()">
+        <button class="move-btn${canUp?'':' move-btn-disabled'}" onclick="${canUp?`moveList('${list.id}',-1)`:''}" title="上へ">▲</button>
+        <button class="move-btn${canDown?'':' move-btn-disabled'}" onclick="${canDown?`moveList('${list.id}',1)`:''}" title="下へ">▼</button>
+      </div>
+      <span class="card-icon">${list.icon}</span>
+      <span class="card-name">${esc(list.name)}</span>
+      <div class="card-meta">
+        <span class="card-count${hasActive?' has-active':''}">${active.length}件</span>
+        <span class="chevron">▼</span>
+      </div>
+    </div>
+    ${body}
+  </div>`;
+}
+
+function render(){
+  const today=new Date();
+  const todayList=lists.find(l=>l.id==='__today__');
+  const todayLt=getTodosForList('__today__');
+  const tDone=todayLt.filter(t=>t.done).length;
+  const tTotal=todayLt.length;
+  const prog=tTotal>0?(tDone/tTotal)*100:0;
+
+  const progHTML=tTotal>0?`<div class="prog-wrap">
+    <div class="prog-label"><span>本日の戦況</span><span>${tDone} / ${tTotal} 撃破</span></div>
+    <div class="prog-bg"><div class="prog-fill" style="width:${prog}%"></div></div>
+  </div>`:'';
+
+  const newFormHTML=showNewForm?`<div class="new-list-form">
+    <input id="nlf" class="new-list-input" placeholder="リスト名（例：買い物）" onkeydown="if(event.key==='Enter')addList()">
+    <button class="create-btn" onclick="addList()">作成</button>
+    <button class="cancel-sm" onclick="showNewForm=false;render()">✕</button>
+  </div>`:'';
+
+  document.getElementById('app').innerHTML=`
+    <div class="hdr">
+      <div class="hdr-title">撃　破</div>
+      <div class="hdr-sub">GEKIHA — Daily Conquest</div>
+      <div class="hdr-date">${fmtDate(today)}</div>
+    </div>
+    <div class="divider"></div>
+    ${progHTML}
+    ${lists.map(cardHTML).join('')}
+    <div class="new-list-area">
+      <button class="new-list-btn" onclick="showNewForm=!showNewForm;render()">
+        <div class="nl-line"></div>＋ 新しいリストを作る<div class="nl-line-r"></div>
+      </button>
+      ${newFormHTML}
+    </div>`;
+
+  if(showNewForm)setTimeout(()=>{const f=document.getElementById('nlf');if(f)f.focus();},50);
+}
+
+render();
+</script>
+</body>
+</html>
